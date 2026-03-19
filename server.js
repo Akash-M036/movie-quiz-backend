@@ -6,10 +6,21 @@ require('dotenv').config();
 const app = express();
 
 app.use(cors({
-  origin: [
-    'https://moviequiz-gamma.vercel.app',
-    'http://localhost:3000'
-  ],
+  origin: function(origin, callback) {
+    // Allow requests with no origin (mobile apps, Postman, etc.)
+    if (!origin) return callback(null, true);
+    // Strip trailing slash and compare
+    const allowed = [
+      'https://moviequiz-gamma.vercel.app',
+      'http://localhost:3000'
+    ];
+    const clean = origin.replace(/\/$/, '');
+    if (allowed.includes(clean)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true
 }));
 app.use(express.json());
